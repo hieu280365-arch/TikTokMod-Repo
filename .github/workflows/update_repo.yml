@@ -1,4 +1,4 @@
-name: Auto Update SideStore Repo
+name: Auto Update Universal Repo
 
 on:
   push:
@@ -11,37 +11,52 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Get Latest Release and Update apps.json
+      - name: Update apps.json (Universal v1 + v2)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Quet toan bo danh sach release va lay ban tren cung
           RELEASE_JSON=$(gh api repos/${{ github.repository }}/releases | jq '.[0]')
-          
-          VERSION=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
-          DATE=$(echo "$RELEASE_JSON" | jq -r '.published_at')
-          URL=$(echo "$RELEASE_JSON" | jq -r '.assets[0].browser_download_url')
-          SIZE=$(echo "$RELEASE_JSON" | jq -r '.assets[0].size')
+          IPA_ASSET=$(echo "$RELEASE_JSON" | jq '[.assets[] | select(.name | test("\\.ipa$"; "i"))][0]')
 
-          # Kiem tra neu khong co file ipa
+          RAW_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name')
+          VERSION="${RAW_TAG#v}"
+          DATE=$(echo "$RELEASE_JSON" | jq -r '.published_at')
+          DESC=$(echo "$RELEASE_JSON" | jq -r 'if (.body // "") == "" then "Cập nhật phiên bản mới" else .body end')
+          URL=$(echo "$IPA_ASSET" | jq -r '.browser_download_url')
+          SIZE=$(echo "$IPA_ASSET" | jq -r '.size')
+
           if [ "$URL" = "null" ] || [ -z "$URL" ]; then
-            echo "Loi: Khong tim thay file ipa trong ban release nay!"
+            echo "Loi: Khong tim thay file .ipa trong release moi nhat!"
             exit 1
           fi
 
-          # Cap nhat vao apps.json
           jq --arg ver "$VERSION" \
              --arg date "$DATE" \
+             --arg desc "$DESC" \
              --arg url "$URL" \
              --argjson size "$SIZE" \
-             '.apps[0].version = $ver | .apps[0].versionDate = $date | .apps[0].downloadURL = $url | .apps[0].size = $size' \
+             '.apps[0].version = $ver
+              | .apps[0].versionDate = $date
+              | .apps[0].versionDescription = $desc
+              | .apps[0].localizedDescription = $desc
+              | .apps[0].downloadURL = $url
+              | .apps[0].size = $size
+              | .apps[0].versions = [{
+                  "version": $ver,
+                  "date": $date,
+                  "localizedDescription": $desc,
+                  "downloadURL": $url,
+                  "size": $size
+                }]' \
              apps.json > temp.json && mv temp.json apps.json
 
-      - name: Push Changes
-        run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps.json
-          git commit -m "Auto update apps.json to $VERSION" || exit 0
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto update apps.json to $VERSION"
+            git push origin HEAD:main
+          fi
