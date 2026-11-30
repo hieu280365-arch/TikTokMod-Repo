@@ -1,18 +1,32 @@
 {
-  "name": "GTok Repo",
+  "name": "TiktokMod",
   "identifier": "com.hieu280365.repo",
+  "subtitle": "Kho lưu trữ TiktokMod của Hieu",
+  "sourceURL": "https://raw.githubusercontent.com/hieu280365-arch/Gtok-2.5/main/apps.json",
   "apps": [
     {
-      "name": "TikTok Mod",
+      "name": "TiktokMod",
       "bundleIdentifier": "com.zhiliaoapp.musically",
       "developerName": "Hieu",
-      "version": "v2.6.1",
-      "versionDate": "2026-11-05T11:08:47Z",
-      "downloadURL": "https://github.com/hieu280365-arch/Gtok-2.5/releases/download/v2.6.1/gtok.2.6.1.ipa",
-      "localizedDescription": "Bản mod GTok 2.5",
+      "subtitle": "TiktokMod",
+      "localizedDescription": "Bản mod TiktokMod",
       "iconURL": "https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png",
       "tintColor": "000000",
-      "size": 505731257
+      "version": "2.6.1",
+      "versionDate": "2026-11-05T11:08:47Z",
+      "versionDescription": "Bản mod TiktokMod",
+      "downloadURL": "https://github.com/hieu280365-arch/Gtok-2.5/releases/download/v2.6.1/gtok.2.6.1.ipa",
+      "size": 505731257,
+      "versions": [
+        {
+          "version": "2.6.1",
+          "date": "2026-11-05T11:08:47Z",
+          "localizedDescription": "Bản mod TiktokMod",
+          "downloadURL": "https://github.com/hieu280365-arch/Gtok-2.5/releases/download/v2.6.1/gtok.2.6.1.ipa",
+          "size": 505731257
+        }
+      ]
     }
-  ]
+  ],
+  "news": []
 }
